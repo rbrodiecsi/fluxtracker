@@ -126,17 +126,10 @@ function BarRow({ label, ms, maxMs, color }) {
 // ── autocomplete input ───────────────────────────────────────
 function AcInput({ id, value, onChange, placeholder, items, onEnter, style }) {
   const [open, setOpen] = useState(false)
-  const ref = useRef()
   const filtered = value ? items.filter(i => i.label.toLowerCase().includes(value.toLowerCase())) : []
 
-  useEffect(() => {
-    function handler(e) { if (!ref.current?.contains(e.target)) setOpen(false) }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [])
-
   return (
-    <div style={S.posRel} ref={ref}>
+    <div style={S.posRel}>
       <input
         id={id}
         style={{...S.input, ...style}}
@@ -144,13 +137,14 @@ function AcInput({ id, value, onChange, placeholder, items, onEnter, style }) {
         onChange={e => { onChange(e.target.value); setOpen(true) }}
         placeholder={placeholder}
         onKeyDown={e => { if (e.key==='Enter' && onEnter) onEnter(); if (e.key==='Escape') setOpen(false) }}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
         autoComplete="off"
       />
       {open && filtered.length > 0 && (
         <div style={S.acDrop}>
           {filtered.slice(0,8).map((item,i) => (
             <div key={i} style={S.acItem}
-              onMouseDown={() => { onChange(item.label); setOpen(false) }}>
+              onMouseDown={e => { e.preventDefault(); onChange(item.label); setOpen(false) }}>
               {item.label}{item.sub && <span style={{color:'var(--text3)',fontSize:'11px',marginLeft:'6px'}}>{item.sub}</span>}
             </div>
           ))}
